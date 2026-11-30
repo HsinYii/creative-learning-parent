@@ -35,6 +35,7 @@
 | 文件 | 內容 |
 | --- | --- |
 | [spec/midterm.md](spec/midterm.md) | 期中繳交 |
+| [spec/final.md](spec/final.md) | 期末繳交、報告流程與評分 |
 | [spec/acceptance.md](spec/acceptance.md) | 期末驗收規則與測試集 |
 | [spec/api-contract.md](spec/api-contract.md) | 系統輸入輸出格式 |
 | [spec/ui-requirements.md](spec/ui-requirements.md) | 展示介面規範 |
@@ -45,7 +46,10 @@
 | --- | --- |
 | 10/5 | 專題說明、期中說明 |
 | 11/1（日）23:59 | 期中繳交 |
-| 【待定】 | 期末驗收（公開題、隱藏題、demo） |
+| 12/12（六）23:59 | 第一梯（校長組、家長組）期末繳交 |
+| 12/14 | 第一梯期末報告（公開題、隱藏題、demo） |
+| 12/19（六）23:59 | 第二梯（家教組、助教組）期末繳交 |
+| 12/21 | 第二梯期末報告（公開題、隱藏題、demo） |
 
 ## 開始
 
@@ -59,6 +63,9 @@
 2. **地端模型路由**：程式中至少一條處理路徑使用 Ollama 地端模型，其餘可使用雲端 API。
    - Ollama 安裝於主機，不放入 Docker。
    - 模型限 3B 以下（預設 `qwen2.5:3b`），使用的模型需註明於各組 README。
+   - 不使用中國開發的模型（例如 Qwen、DeepSeek、bge-m3），雲端 API 亦同。可參考：
+     - LLM：`llama3.2:3b`（Meta）、`gemma3:1b`（Google）、`granite3.3:2b`（IBM）
+     - Embedding：`embeddinggemma`（Google）、`snowflake-arctic-embed2`（Snowflake）、`granite-embedding:278m`（IBM）
    - 開發時可全部使用雲端 API，但需保留地端路徑；地端路徑於驗收機上檢查。
 3. **API key**：置於 `.env`，不得 commit。repo 中僅放 `.env.example`。key 若曾 push 至 GitHub，需立即至服務商撤銷。
 4. **資料**：使用 `data/` 與 `tests/` 中助教提供的資料。
@@ -117,7 +124,8 @@ cd ui  && pip install -r requirements.txt && streamlit run app.py
 │   ├── <role>.jsonl        # 各角色公開測試題
 │   └── my_tests.jsonl      # 自訂測試案例
 ├── docs/
-│   └── midterm-report.md   # 期中報告範本
+│   ├── midterm-report.md   # 期中報告範本
+│   └── final-report-template.docx  # 期末書面報告範本
 ├── api/
 │   ├── requirements.txt
 │   └── app/
