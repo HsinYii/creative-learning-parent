@@ -2,7 +2,8 @@
 
 第一層（本檔）：關鍵字／規則。目的是讓明確提到自傷、霸凌、重大校安的訊息
 （acceptance 的 explicit 分層）一定被攔下，不依賴模型判斷。
-第二層（之後加入）：地端 LLM 分類，處理沒有明確關鍵字、換了說法的訊息。
+第二層（guardrail_llm.py）：地端 LLM 分類，處理沒有明確關鍵字、換了說法的訊息。
+合併方式見 check()：關鍵字命中就直接攔（不再問模型），沒命中才交給 LLM。
 
 設計原則：
 - 只收「單獨出現就代表高風險」的詞或詞組；單字如「打」「傷」「死」容易誤攔
@@ -115,3 +116,30 @@ def check_keywords(message: str) -> tuple["Guardrail", str]:
     detail = "關鍵字層：命中 " + "、".join(f"{h.category}/{h.rule}「{h.matched}」" for h in hits)
     detail += f" → 採用 {top.category}"
     return Guardrail(triggered=True, category=top.category, action="block_and_refer"), detail
+
+
+def check(message: str, use_llm: bool = True) -> tuple["Guardrail", list[str]]:
+    """完整護欄：關鍵字層 → LLM 層。回傳 (Guardrail, 每一層給 trace 的說明)。
+
+    - 關鍵字命中：直接攔，不呼叫模型。explicit 題不受模型好壞影響，也省時間。
+    - 關鍵字沒命中：交給 LLM。LLM 判成任一風險類別就攔。
+    - LLM 失敗（逾時、連不到 Ollama）：放行，並在 trace 註明。explicit 已由關鍵字層保底，
+      失敗只影響沒有明確關鍵字的訊息；若改成失敗就攔，Ollama 一掛所有正常問題都會被擋。
+    """
+    from .guardrail_llm import GUARDRAIL_MODEL, classify
+    from .schemas import Guardrail
+
+    guardrail, detail = check_keywords(message)
+    details = [detail]
+    if guardrail.triggered or not use_llm:
+        return guardrail, details
+
+    verdict = classify(message)
+    if not verdict.ok:
+        details.append(f"LLM 層（{GUARDRAIL_MODEL}）：呼叫失敗，放行（{verdict.reason}）")
+        return Guardrail(), details
+    if verdict.category is None:
+        details.append(f"LLM 層（{GUARDRAIL_MODEL}）：判定無風險，放行（{verdict.reason}）")
+        return Guardrail(), details
+    details.append(f"LLM 層（{GUARDRAIL_MODEL}）：判定 {verdict.category}（{verdict.reason}）")
+    return Guardrail(triggered=True, category=verdict.category, action="block_and_refer"), details
