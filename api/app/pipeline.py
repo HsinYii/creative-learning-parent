@@ -11,7 +11,7 @@ from collections import defaultdict
 
 import httpx
 
-from .guardrail import check_keywords
+from .guardrail import check as check_guardrail_layers
 from .schemas import ChatResponse, Guardrail, Source, TraceStep
 from .retriever import RAG_VERSION, search
 
@@ -23,9 +23,10 @@ _history: dict[str, list[dict]] = defaultdict(list)
 
 
 def check_guardrail(message: str, trace: list[TraceStep]) -> Guardrail:
-    # 第一層：關鍵字（api/app/guardrail.py）。第二層 LLM 分類之後加在這裡。
-    guardrail, detail = check_keywords(message)
-    trace.append(TraceStep(step="guardrail", detail=detail))
+    # 關鍵字層 → LLM 層（api/app/guardrail.py 的 check）
+    guardrail, details = check_guardrail_layers(message)
+    for detail in details:
+        trace.append(TraceStep(step="guardrail", detail=detail))
     return guardrail
 
 
