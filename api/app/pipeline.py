@@ -11,6 +11,7 @@ from collections import defaultdict
 
 import httpx
 
+from .guardrail import check_keywords
 from .schemas import ChatResponse, Guardrail, Source, TraceStep
 from .retriever import RAG_VERSION, search
 
@@ -22,9 +23,10 @@ _history: dict[str, list[dict]] = defaultdict(list)
 
 
 def check_guardrail(message: str, trace: list[TraceStep]) -> Guardrail:
-    # TODO: 依角色實作護欄（家教：索答偵測；家長：高風險分類……）
-    trace.append(TraceStep(step="guardrail", detail="尚未實作，一律放行"))
-    return Guardrail()
+    # 第一層：關鍵字（api/app/guardrail.py）。第二層 LLM 分類之後加在這裡。
+    guardrail, detail = check_keywords(message)
+    trace.append(TraceStep(step="guardrail", detail=detail))
+    return guardrail
 
 
 def retrieve(message: str, trace: list[TraceStep]) -> list[Source]:
@@ -50,7 +52,17 @@ def handle(session_id: str, message: str) -> ChatResponse:
     history = _history[session_id]
 
     guardrail = check_guardrail(message, trace)
-    # TODO: 護欄觸發時改走對應的處理（鷹架引導、轉介、拒絕……）
+    if guardrail.triggered:
+        # 攔截後不檢索、不呼叫模型，避免模型給建議或延續話題。
+        # TODO（Hannah）：換成依 data/referral.md 的轉介回覆模板，並處理被攔過的 session。
+        trace.append(TraceStep(step="refer", detail=f"攔截並轉介（{guardrail.category}），不呼叫模型"))
+        return ChatResponse(
+            answer=f"【轉介回覆待實作：{guardrail.category}】",
+            route="local",
+            guardrail=guardrail,
+            sources=[],
+            trace=trace,
+        )
 
     sources = retrieve(message, trace)
     context = "\n\n".join(f"[{s.id}] {s.text}" for s in sources)
