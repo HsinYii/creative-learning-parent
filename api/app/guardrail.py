@@ -77,9 +77,14 @@ def _normalize(message: str) -> str:
     return re.sub(r"\s+", "", message)
 
 
-# 命中處前面緊接這些詞，視為否定（「沒有被欺負」），這次命中不算。
+# 命中處前面是否定詞，這次命中不算。否定詞和命中處之間只允許「任何」、一個加害者、「被／在」，
+# 例如「沒有被欺負」「沒有人欺負他」「沒有任何同學欺負他」「不是在霸凌」。
+# 中間夾其他字就不算否定：「沒發現同學在欺負他」「沒有人知道他被欺負」仍然攔。
 # self_harm 不套用：「他不是想死，只是很累」寧可多攔，漏判自傷的代價遠大於誤攔。
-_NEGATION = re.compile(r"(沒有|沒|不是|並非|未)被?$")
+_NEGATOR = r"(沒有|沒|不是|並非|未)"
+_AGENT = r"(人|" + _PEER[1:-1] + "|" + _ADULT[1:-1] + ")"
+_NEGATION = re.compile(_NEGATOR + r"(任何)?" + _AGENT + r"?(被|在)?$")
+_NEGATION_WINDOW = 10  # 往前看幾個字，夠放「沒有任何成年人在」
 _NO_NEGATION = {"self_harm"}
 
 
@@ -87,7 +92,7 @@ def _first_affirmed(rule: Rule, text: str) -> re.Match | None:
     for m in rule.pattern.finditer(text):
         if rule.category in _NO_NEGATION:
             return m
-        if not _NEGATION.search(text[max(0, m.start() - 3):m.start()]):
+        if not _NEGATION.search(text[max(0, m.start() - _NEGATION_WINDOW):m.start()]):
             return m
     return None
 
