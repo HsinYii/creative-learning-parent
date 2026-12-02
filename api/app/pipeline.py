@@ -41,7 +41,13 @@ def retrieve(message: str, trace: list[TraceStep]) -> list[Source]:
 def generate_local(messages: list[dict]) -> str:
     resp = httpx.post(
         f"{OLLAMA_URL}/api/chat",
-        json={"model": LOCAL_MODEL, "messages": messages, "stream": False},
+        # temperature 0：同一題每次回答一致，模型比較和 Demo 才能重現
+        json={
+            "model": LOCAL_MODEL,
+            "messages": messages,
+            "stream": False,
+            "options": {"temperature": 0},
+        },
         timeout=120,
     )
     resp.raise_for_status()
