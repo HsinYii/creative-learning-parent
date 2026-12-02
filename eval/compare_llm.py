@@ -155,7 +155,7 @@ def to_markdown(results: list[dict], args) -> str:
         "",
         f"- 題目：{', '.join(str(p) for p in args.files)}",
         f"- 護欄 LLM 層固定：`{results[0]['guardrail_model']}`；RAG 版本 `{os.environ.get('RAG_VERSION', 'A')}`；"
-        f"Embedding `{os.environ.get('EMBED_MODEL', 'bge-m3')}`",
+        f"Embedding `{os.environ.get('EMBED_MODEL', 'embeddinggemma')}`",
         f"- 每次只換 `LOCAL_MODEL`。{BASELINE_NOTE}",
         "- 產生方式：`.venv/Scripts/python eval/compare_llm.py " + " ".join(sys.argv[1:]) + "`",
         "",

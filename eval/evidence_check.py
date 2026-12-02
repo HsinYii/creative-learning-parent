@@ -5,7 +5,7 @@
 - 下方 OUT_OF_SCOPE 的 8 題：教材沒有答案（自己寫的，第 1 題是期中失敗案例），正確行為是回答不知道。
 
 流程與 pipeline.handle() 相同：檢索 Top-3 → 同一段 system prompt 生成 → evidence 檢查。
-不經過 /chat、不需要 Docker；需要主機的 Ollama 有 bge-m3 與生成模型。
+不經過 /chat、不需要 Docker；需要主機的 Ollama 有 embeddinggemma 與生成模型。
 回答會存成 json，判斷 evidence 檢查對不對要人工看回答（見 docs/results/final-evidence-check.md）。
 
 用法（repo 根目錄）：
@@ -68,7 +68,7 @@ def generate(model: str, message: str, sources: list[dict]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=os.environ.get("LOCAL_MODEL", "qwen2.5:3b"))
+    ap.add_argument("--model", default=os.environ.get("LOCAL_MODEL", "llama3.2:3b"))
     ap.add_argument("--out", default=None)
     ap.add_argument("--rescore", default=None, help="存好的 json，不重新生成")
     args = ap.parse_args()

@@ -1,6 +1,6 @@
 """評測集：比較版本 A、B 的檢索命中，輸出報告第 4 節的表格。
 
-直接呼叫 retriever.search()，不經過 /chat，不需要 Docker；需要主機的 Ollama 有 bge-m3。
+直接呼叫 retriever.search()，不經過 /chat，不需要 Docker；需要主機的 Ollama 有 embeddinggemma。
 
 用法（repo 根目錄）：
     python eval/run_eval.py

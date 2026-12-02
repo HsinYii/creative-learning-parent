@@ -6,7 +6,7 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-EMBED_MODEL = os.environ.get("EMBED_MODEL", "bge-m3")
+EMBED_MODEL = os.environ.get("EMBED_MODEL", "embeddinggemma")
 
 
 def embed(texts: list[str]) -> np.ndarray:

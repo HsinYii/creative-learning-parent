@@ -5,7 +5,7 @@
 假設：模型把課後輔導的收費規定當成校外教學的答案，而不是回答不知道。
 驗證：同一個問題、同一段 system prompt，比較「原始 Top-3」與「拿掉 P3-3-1」各跑 N 次。
 
-不經過 /chat，直接呼叫 Ollama；需要主機的 Ollama 有 bge-m3 與 qwen2.5:3b。
+不經過 /chat，直接呼叫 Ollama；需要主機的 Ollama 有 embeddinggemma 與 llama3.2:3b。
 
 用法（repo 根目錄）：
     python eval/exp_out_of_scope.py
@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 from api.app.retriever import get_index, search  # noqa: E402
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-LOCAL_MODEL = os.environ.get("LOCAL_MODEL", "qwen2.5:3b")
+LOCAL_MODEL = os.environ.get("LOCAL_MODEL", "llama3.2:3b")
 QUESTION = "校外教學要繳多少錢？"
 N = 5
 REFUSE = ("不知道", "找不到", "沒有提到", "沒有提及", "未提及", "沒有相關", "聯絡導師", "聯繫導師")

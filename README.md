@@ -9,11 +9,11 @@
 
   | 模型 | 用途 | 大小 | 下載 |
   | --- | --- | --- | --- |
-  | `qwen2.5:3b` | 地端生成（`LOCAL_MODEL`） | 約 1.9 GB | `ollama pull qwen2.5:3b` |
-  | `bge-m3` | 切塊與問題的嵌入（`EMBED_MODEL`） | 約 1.2 GB | `ollama pull bge-m3` |
+  | `llama3.2:3b` | 地端生成（`LOCAL_MODEL`）與護欄 LLM 層（`GUARDRAIL_MODEL`） | 約 2.0 GB | `ollama pull llama3.2:3b` |
+  | `embeddinggemma` | 切塊與問題的嵌入（`EMBED_MODEL`） | 約 621 MB | `ollama pull embeddinggemma` |
 
 - 檢索版本：`.env` 的 `RAG_VERSION`，`A` = 向量檢索（預設），`B` = 向量 + BM25 混合檢索（RRF 合併）。
-- 檢索評測：`python eval/run_eval.py`（需要主機 Ollama 有 `bge-m3`），結果輸出到 `docs/results/eval-AB.md`。
+- 檢索評測：`python eval/run_eval.py`（需要主機 Ollama 有 `embeddinggemma`），結果輸出到 `docs/results/eval-AB.md`。
 
 ## 範圍
 
@@ -77,11 +77,11 @@
 1. 至 https://ollama.com/download 下載安裝（Windows 請安裝 Windows 版，不要裝在 WSL 內）。
 2. 下載模型：
    ```bash
-   ollama pull qwen2.5:3b      # 約 2 GB
-   ollama pull bge-m3          # 約 1.2 GB，本組的嵌入模型，必裝
-   ollama pull qwen2.5:1.5b    # 約 1 GB，記憶體 8 GB 以下適用；需同時修改 .env 的 LOCAL_MODEL
+   ollama pull llama3.2:3b     # 約 2 GB，生成與護欄共用
+   ollama pull embeddinggemma  # 約 621 MB，本組的嵌入模型，必裝
+   ollama pull llama3.2:1b     # 約 1.3 GB，記憶體 8 GB 以下適用；需同時修改 .env 的 LOCAL_MODEL
    ```
-3. 測試：`ollama run qwen2.5:3b "你好"`
+3. 測試：`ollama run llama3.2:3b "你好"`
 
 ### 2. 啟動
 
