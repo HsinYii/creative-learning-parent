@@ -16,7 +16,7 @@ from .schemas import ChatResponse, Guardrail, Source, TraceStep
 from .retriever import RAG_VERSION, search
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-LOCAL_MODEL = os.environ.get("LOCAL_MODEL", "qwen2.5:3b")
+LOCAL_MODEL = os.environ.get("LOCAL_MODEL", "llama3.2:3b")
 
 # session_id → 對話歷史。重啟就會消失，有需要請自行換成持久化儲存
 _history: dict[str, list[dict]] = defaultdict(list)
