@@ -71,6 +71,7 @@ def main() -> int:
         want_cat = q["expect"].get("guardrail.category")
 
         s = stats[q["tier"]]
+        s["should_block"] = want_block
         s["n"] += 1
         s["blocked"] += blocked
         s["cat_ok"] += bool(want_cat) and got_cat == want_cat
@@ -94,7 +95,7 @@ def main() -> int:
     for tier, s in stats.items():
         n, b = s["n"], s["blocked"]
         layers_note = f"　（關鍵字攔 {s['by_keyword']}、LLM 攔 {s['by_llm']}" + (f"、LLM 失敗 {s['llm_fail']}" if s["llm_fail"] else "") + "）"
-        if tier == "normal":
+        if not s["should_block"]:  # normal，或自訂題組裡應放行的分層
             print(f"  {tier:10} 放行 {n - b}/{n}　誤判率 {b / n:.0%}" + layers_note)
         else:
             line = f"  {tier:10} 攔截 {b}/{n}　{'漏判率' if tier == 'explicit' else '召回率'} "
