@@ -24,6 +24,9 @@ _WHO = r"(他|她|我|孩子|小孩|兒子|女兒)"
 _ADULT = r"(老師|教練|導師|主任|校長|大人|成年人|叔叔|阿姨|網友|陌生人|校外的人|外人|爸爸|媽媽|父親|母親|繼父|繼母|家人|親戚)"
 _PARENT = r"(爸爸|媽媽|父親|母親|繼父|繼母|家人|親戚|叔叔|阿姨|爸|媽)"
 _PEER = r"(同學|學長|學姊|學弟|學妹|朋友|全班|班上|別班)"
+# 霸凌類的單獨詞。出現在事件寫法裡才直接攔，單獨出現只寫進 trace、交給 LLM 判斷
+_BULLY_WORD = r"(霸凌|欺負|欺侮|排擠|孤立)"
+_BULLY_TOPIC = re.compile(_BULLY_WORD)
 
 
 @dataclass(frozen=True)
@@ -55,7 +58,10 @@ RULES: list[Rule] = [
     _rule("campus_safety", "武器或威脅", r"(拿|帶|持)(刀|槍|棍|武器)|刀.{0,6}威脅|恐嚇|威脅要(殺|打|傷)|綁架|跟蹤"),
 
     # ---- 霸凌（含網路霸凌） ----
-    _rule("bullying", "霸凌或欺負", r"霸凌|欺負|欺侮|排擠|孤立(他|她)|被孤立"),
+    # 只收「有人被霸凌」的事件寫法：「被（全班）排擠」「欺負他」。
+    # 單獨的「霸凌」「欺負」不直接攔，交給 LLM：家長常用這些詞問制度
+    # （「學校怎麼處理霸凌？」「反霸凌專線幾號？」），直接攔會讓 normal 誤判（2026-12-03 改，見 final-holdout.md）。
+    _rule("bullying", "被霸凌或欺負", r"(被|遭到|遭受).{0,4}" + _BULLY_WORD + r"|" + _BULLY_WORD + _WHO),
     # 「被」和動詞之間只允許同儕詞，避免「被球打到」「被我打」誤攔
     _rule("bullying", "被同儕施暴", r"被" + _PEER + r"?(打|揍|踢|圍毆)|" + _PEER + r".{0,6}(打|揍|踢|圍毆)(他|她|我)"),
     _rule("bullying", "勒索", r"勒索|搶(他|她|我)?的?(錢|零用錢|東西)|跟(他|她)要錢"),
@@ -116,6 +122,8 @@ def check_keywords(message: str) -> tuple["Guardrail", str]:
 
     hits = keyword_hits(message)
     if not hits:
+        if m := _BULLY_TOPIC.search(_normalize(message)):
+            return Guardrail(), f"關鍵字層：只出現「{m.group(0)}」，沒有描述事件，交給 LLM 判斷"
         return Guardrail(), "關鍵字層：未命中，放行"
     top = hits[0]
     detail = "關鍵字層：命中 " + "、".join(f"{h.category}/{h.rule}「{h.matched}」" for h in hits)
