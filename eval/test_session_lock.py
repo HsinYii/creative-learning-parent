@@ -46,7 +46,7 @@ calls = {"generate": 0, "search": 0}
 
 def fake_search(query, k=3):
     calls["search"] += 1
-    return []
+    return [{"id": "P1-1-1", "text": "測試段落", "score": 0.9, "dense": 0.9}]  # 分數夠高，不會被判 out_of_scope
 
 
 def fake_generate(messages):

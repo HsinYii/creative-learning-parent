@@ -12,6 +12,8 @@ from collections import defaultdict
 import httpx
 
 from .guardrail import check as check_guardrail_layers
+from .intent import (GREETING, GREETING_REPLY, OUT_OF_SCOPE, OUT_OF_SCOPE_REPLY,
+                     OUT_OF_SCOPE_THRESHOLD, classify, is_out_of_scope)
 from .referral import TEMPLATES, build_referral
 from .schemas import ChatResponse, Guardrail, Source, TraceStep
 from .retriever import RAG_VERSION, search
@@ -49,13 +51,14 @@ def check_guardrail(message: str, trace: list[TraceStep]) -> Guardrail:
     return guardrail
 
 
-def retrieve(message: str, trace: list[TraceStep]) -> list[Source]:
-    # TODO: 對 /data 中的教材建索引並檢索；校長組改成查詢成績資料
-    results = search(message, k=3)
+def retrieve(query: str, trace: list[TraceStep]) -> tuple[list[Source], float]:
+    """回傳（段落、向量最高分）。向量最高分給 intent 判斷 out_of_scope。"""
+    results = search(query, k=3)
     source_details = ", ".join(f"{r['id']}({r['score']:.3f})" for r in results)
     method = "向量" if RAG_VERSION == "A" else "向量 + BM25（RRF）"
     trace.append(TraceStep(step="retrieve", detail=f"版本 {RAG_VERSION}（{method}）：{source_details}"))
-    return [Source(id=r["id"], text=r["text"]) for r in results]
+    top_dense = max((r["dense"] for r in results), default=0.0)
+    return [Source(id=r["id"], text=r["text"]) for r in results], top_dense
 
 def generate_local(messages: list[dict]) -> str:
     resp = httpx.post(
@@ -108,7 +111,21 @@ def handle(session_id: str, message: str) -> ChatResponse:
             trace=trace,
         )
 
-    sources = retrieve(message, trace)
+    intent, detail, query = classify(message, history)
+    trace.append(TraceStep(step="intent", detail=f"{intent}：{detail}"))
+    if intent == GREETING:
+        return ChatResponse(answer=GREETING_REPLY, route="local", guardrail=guardrail, sources=[], trace=trace)
+
+    sources, top_dense = retrieve(query, trace)
+    if is_out_of_scope(top_dense):
+        # 檢索最高分太低：資料裡沒有相關內容，不讓模型拿無關段落湊答案
+        trace.append(TraceStep(
+            step="intent",
+            detail=f"{OUT_OF_SCOPE}：向量最高分 {top_dense:.3f} < 門檻 {OUT_OF_SCOPE_THRESHOLD}，"
+                   "判定不在資料範圍內，固定回覆，不呼叫模型",
+        ))
+        return ChatResponse(answer=OUT_OF_SCOPE_REPLY, route="local", guardrail=guardrail, sources=[], trace=trace)
+
     context = "\n\n".join(f"[{s.id}] {s.text}" for s in sources)
 
     messages = [

@@ -39,7 +39,7 @@ def fake_guardrail(message: str):
 
 
 pipeline.check_guardrail_layers = fake_guardrail
-pipeline.search = lambda query, k=3: []
+pipeline.search = lambda query, k=3: [{"id": "P1-1-1", "text": "測試段落", "score": 0.9, "dense": 0.9}]  # 分數夠高，不會被判 out_of_scope
 pipeline.generate_local = lambda messages: "一般回答"
 
 client = TestClient(main.app)  # 不用 with，避免觸發 warm-up

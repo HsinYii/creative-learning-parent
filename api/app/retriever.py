@@ -123,7 +123,8 @@ def search(query: str, k: int = 3, version: str = RAG_VERSION) -> list[dict]:
         scores = dense
 
     top = np.argsort(-scores)[:k]
-    return [{**chunks[i], "score": float(scores[i])} for i in top]
+    # dense：向量 cosine，版本 A、B 都附上（B 的 score 是 RRF 名次分，尺度不同），intent 判斷相關性用
+    return [{**chunks[i], "score": float(scores[i]), "dense": float(dense[i])} for i in top]
 
 # if __name__ == "__main__":
 #     chunks, vecs = get_index()
