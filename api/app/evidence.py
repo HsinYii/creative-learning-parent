@@ -143,11 +143,13 @@ def check_sentence(sentence: str, sources: dict[str, str]) -> SentenceCheck:
 
     if len(content) < MIN_CHARS or _REFUSE.search(content):
         return sc
-    # 「建議聯絡導師」這類建議不需要出處（模型有時也會替它標一個出處）
-    if _ADVICE.search(content) and not _numbers(content):
-        return sc
 
-    nums = _numbers(content)
+    # 數字要在去掉標點之前取：_clean 會把「8:00–16:30」黏成 8001630
+    nums = _numbers(_CITE.sub("", sentence))
+    # 「建議聯絡導師」這類建議不需要出處（模型有時也會替它標一個出處）。
+    # 仍然照常檢查：找得到支持就算 supported，找不到才豁免。
+    # 否則「家長可以每天查看聯絡簿，確認導師…」這種有內容的句子會因為長得像建議句而沒被檢查。
+    advice = bool(_ADVICE.search(content)) and not nums
 
     def score(ids: list[str]) -> tuple[float, list[str]]:
         text = "".join(sources[i] for i in ids)
@@ -178,6 +180,8 @@ def check_sentence(sentence: str, sources: dict[str, str]) -> SentenceCheck:
             sc.status = "uncited"  # 沒標出處，但內容找得到
         else:
             sc.status = "bad_id_only" if sc.bad_ids else "unsupported"
+    if advice and sc.status in ("unsupported", "bad_id_only"):
+        sc.status = "exempt"
     return sc
 
 
