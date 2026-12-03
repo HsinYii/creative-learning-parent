@@ -17,12 +17,14 @@ TW = timezone(timedelta(hours=8))
 _lock = threading.Lock()
 
 
-def record(session_id: str, message: str, guardrail: Guardrail) -> None:
+def record(session_id: str, message: str, guardrail: Guardrail, reason: str = "guardrail") -> None:
+    """reason：guardrail = 這則訊息被護欄攔下；session_locked = 對話先前已被攔截，這則訊息本身沒觸發。"""
     entry = {
         "time": datetime.now(TW).isoformat(timespec="seconds"),
         "session_id": session_id,
         "category": guardrail.category,
         "action": guardrail.action,
+        "reason": reason,
         "message": message,
     }
     with _lock:

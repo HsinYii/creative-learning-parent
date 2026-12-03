@@ -15,6 +15,9 @@ services:
     build: ./ui
     environment:
       API_URL: http://api:8000
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data:ro  # 只用來把 [P2-1-1] 顯示成段落標題
     ports:
       - "8501:8501"
     depends_on:
