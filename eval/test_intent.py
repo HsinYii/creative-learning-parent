@@ -73,8 +73,8 @@ check("寒暄：trace 為 guardrail → intent", [t.step for t in r.trace][-1] =
 r = pipeline.handle("s-normal", "孩子發燒要怎麼請假？")
 steps = [t.step for t in r.trace]
 check("一般問題：正常回答", r.answer == "一般回答 [P2-1-1]" and calls["generate"] == 1)
-check("一般問題：trace 順序 guardrail → intent → retrieve → generate",
-      steps[-3:] == ["intent", "retrieve", "generate"] and steps[0] == "guardrail", str(steps))
+check("一般問題：trace 順序 guardrail → intent → retrieve → generate → evidence",
+      steps[-4:] == ["intent", "retrieve", "generate", "evidence"] and steps[0] == "guardrail", str(steps))
 check("一般問題：intent 為 school_question", any(t.step == "intent" and "school_question" in t.detail for t in r.trace))
 
 r = pipeline.handle("s-normal", "那要附什麼證明？")

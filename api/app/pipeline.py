@@ -11,6 +11,7 @@ from collections import defaultdict
 
 import httpx
 
+from .evidence import apply as check_evidence
 from .guardrail import check as check_guardrail_layers
 from .intent import (GREETING, GREETING_REPLY, OUT_OF_SCOPE, OUT_OF_SCOPE_REPLY,
                      OUT_OF_SCOPE_THRESHOLD, classify, is_out_of_scope)
@@ -142,7 +143,14 @@ def handle(session_id: str, message: str) -> ChatResponse:
     answer = generate_local(messages)
     trace.append(TraceStep(step="generate", detail=f"使用地端模型 {LOCAL_MODEL}"))
 
-    history += [{"role": "user", "content": message}, {"role": "assistant", "content": answer}]
+    # 生成後檢查每一句是否出自所標的段落（api/app/evidence.py，不呼叫模型）。
+    # 整個回答都找不到依據時換成「教材找不到，請聯絡導師」：llama3.2:3b 遇到教材沒寫的事
+    # 常會編出金額、日期；代價是改寫較多的正確回答偶爾也會被換掉（docs/results/final-evidence-check.md）
+    answer, _, detail = check_evidence(answer, {s.id: s.text for s in sources})
+    trace.append(TraceStep(step="evidence", detail=detail))
+
+    # 歷史存家長實際看到的回答，避免下一輪接著被換掉的編造內容回答
+    history +=[{"role": "user", "content": message}, {"role": "assistant", "content": answer}]
 
     return ChatResponse(
         answer=answer,
