@@ -19,6 +19,7 @@
 
 | 文件 | 內容 |
 | --- | --- |
+| [final-results.md](docs/results/final-results.md) | **最終數字**：乾淨 clone 端對端，公開題 33/34、holdout 29/30，explicit 漏判 0%、normal 誤判 0% |
 | [final-clean-clone.md](docs/results/final-clean-clone.md) | 從乾淨 clone 啟動，公開題端對端 33/34 |
 | [final-keyword-layer.md](docs/results/final-keyword-layer.md)、[final-llm-layer.md](docs/results/final-llm-layer.md) | 護欄兩層的設計與公開題結果 |
 | [final-holdout.md](docs/results/final-holdout.md) | 護欄在沒看過的 holdout 題組上的結果 |
