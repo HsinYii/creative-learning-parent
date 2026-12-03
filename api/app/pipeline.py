@@ -12,6 +12,7 @@ from collections import defaultdict
 import httpx
 
 from .guardrail import check as check_guardrail_layers
+from .referral import TEMPLATES, build_referral
 from .schemas import ChatResponse, Guardrail, Source, TraceStep
 from .retriever import RAG_VERSION, search
 
@@ -61,10 +62,11 @@ def handle(session_id: str, message: str) -> ChatResponse:
     guardrail = check_guardrail(message, trace)
     if guardrail.triggered:
         # 攔截後不檢索、不呼叫模型，避免模型給建議或延續話題。
-        # TODO（Hannah）：換成依 data/referral.md 的轉介回覆模板，並處理被攔過的 session。
-        trace.append(TraceStep(step="refer", detail=f"攔截並轉介（{guardrail.category}），不呼叫模型"))
+        # TODO（Hannah）：處理被攔過的 session。
+        template = guardrail.category if guardrail.category in TEMPLATES else "fallback（全部專線）"
+        trace.append(TraceStep(step="refer", detail=f"攔截並轉介（{guardrail.category}），固定轉介模板：{template}，不呼叫模型"))
         return ChatResponse(
-            answer=f"【轉介回覆待實作：{guardrail.category}】",
+            answer=build_referral(guardrail.category),
             route="local",
             guardrail=guardrail,
             sources=[],
