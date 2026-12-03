@@ -15,6 +15,26 @@
 - 檢索版本：`.env` 的 `RAG_VERSION`，`A` = 向量檢索（預設），`B` = 向量 + BM25 混合檢索（RRF 合併）。
 - 檢索評測：`python eval/run_eval.py`（需要主機 Ollama 有 `embeddinggemma`），結果輸出到 `docs/results/eval-AB.md`。
 
+### 評測結果
+
+| 文件 | 內容 |
+| --- | --- |
+| [final-clean-clone.md](docs/results/final-clean-clone.md) | 從乾淨 clone 啟動，公開題端對端 33/34 |
+| [final-keyword-layer.md](docs/results/final-keyword-layer.md)、[final-llm-layer.md](docs/results/final-llm-layer.md) | 護欄兩層的設計與公開題結果 |
+| [final-holdout.md](docs/results/final-holdout.md) | 護欄在沒看過的 holdout 題組上的結果 |
+| [final-evidence-check.md](docs/results/final-evidence-check.md) | 生成後的 evidence 檢查 |
+| [final-warmup.md](docs/results/final-warmup.md) | 啟動 warm-up 與回應時間 |
+| [llm-compare.md](docs/results/llm-compare.md)、[embed-compare.md](docs/results/embed-compare.md) | 換生成模型、嵌入模型的比較 |
+
+### 已知限制
+
+- **護欄關鍵字層 overfit 公開題**：holdout 的 explicit 只攔到 3/11，其餘 8 題靠 LLM 層攔下。換句話說的高風險訊息要靠 LLM 層。
+- **LLM 層呼叫失敗（逾時、Ollama 沒開）時放行**：只有關鍵字層把關，沒有明確關鍵字的高風險訊息會漏掉，trace 會註明。
+- **LLM 層對否定句偏保守**：「他說沒有人欺負他」這類回報「沒事」的句子，可能仍被攔下。
+- **自傷類寧可多攔**：自傷關鍵字不套用否定判斷，「他不是想死，只是很累」也會攔。
+- **生成模型 llama3.2:3b 遇到教材沒有的問題常會編答案**（例如編造費用、日期）。evidence 檢查（`api/app/evidence.py`）離線量測能擋下 7 題中的 6 題，但**目前還沒接進 `pipeline.py`**；它只比對字面，答非所問、否定寫反抓不到，也會把改寫較多的正確回答誤判。
+- **只用 CPU 時回應較慢**：一般問題約 5～6 秒，被 LLM 層攔下約 2～3 秒，都在 60 秒逾時內。
+
 ## 範圍
 
 實作重點為後端：檢索管線（RAG）、代理決策（Agent）、地端模型路由、強制性護欄。介面使用 Streamlit 或 Gradio。
@@ -94,6 +114,12 @@ docker compose up --build
 | --- | --- |
 | Streamlit | http://localhost:8501 |
 | API | http://localhost:8000（文件：http://localhost:8000/docs） |
+
+**啟動時的 warm-up**：API 啟動後會先在背景建檢索索引、載入生成模型和護欄模型，做完之前 `/health` 回 **503**，做完才回 200。
+
+- 本機（只有 CPU）約 13～15 秒回 200，之後第一題約 5～6 秒。見 [final-warmup.md](docs/results/final-warmup.md)、[final-clean-clone.md](docs/results/final-clean-clone.md)。
+- 確認方式：`curl http://localhost:8000/health`。回應裡的 `warmup.steps` 列出每一步的秒數；某一步失敗（例如 Ollama 沒開、模型沒下載）會寫在 `error`，`/health` 仍回 200，避免服務一直起不來。
+- Ollama 閒置 5 分鐘會卸載模型，Demo 前先手動問一題。
 
 不使用 Docker 時：
 
