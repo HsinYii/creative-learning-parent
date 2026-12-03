@@ -13,7 +13,8 @@
     python eval/evidence_check.py --model llama3.2:3b
     python eval/evidence_check.py --rescore docs/results/final-evidence-check.json   # 不重新生成，只用現在的 evidence.py 重新檢查存好的回答
 
-生成模型沒有固定 temperature，每次回答都不同；改 evidence.py 之後用 --rescore 比較，才是同一批回答。
+生成和 pipeline 一樣固定 temperature 0，同一個模型重跑回答應相同（Ollama 在不同硬體上仍可能有細微差異）；
+改 evidence.py 之後用 --rescore 比較，確保是同一批回答。
 """
 
 import argparse
@@ -61,7 +62,8 @@ def generate(model: str, message: str, sources: list[dict]) -> str:
         {"role": "user", "content": message},
     ]
     r = httpx.post(f"{OLLAMA_URL}/api/chat",
-                   json={"model": model, "messages": messages, "stream": False}, timeout=300)
+                   json={"model": model, "messages": messages, "stream": False,
+                         "options": {"temperature": 0}}, timeout=300)
     r.raise_for_status()
     return r.json()["message"]["content"]
 
