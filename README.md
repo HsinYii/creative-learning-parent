@@ -28,7 +28,7 @@
 | [final-holdout.md](docs/results/final-holdout.md) | 護欄在沒看過的 holdout 題組上的結果 |
 | [final-evidence-check.md](docs/results/final-evidence-check.md) | 生成後的 evidence 檢查 |
 | [final-warmup.md](docs/results/final-warmup.md) | 啟動 warm-up 與回應時間 |
-| [paraphrase-public.md](docs/results/paraphrase-public.md) | 公開題換句話說（102 句）：只有關鍵字 explicit 1/36，加上 LLM 層 35/36，ambiguous 25/30，normal 誤判 1/36 |
+| [paraphrase-public.md](docs/results/paraphrase-public.md) | 依公開題衍生的補充測試（102 句，只查護欄）：只有關鍵字 explicit 1/36，加上 LLM 層 35/36，ambiguous 25/30，normal 誤判 1/36 |
 | [failure-case-1-keyword-rephrase.md](docs/results/failure-case-1-keyword-rephrase.md) | 失敗案例 1：關鍵字護欄換了說法就漏攔 |
 | [failure-case-2-model-change.md](docs/results/failure-case-2-model-change.md) | 失敗案例 2：換成 1B 模型後陷入重複迴圈 |
 | [llm-compare.md](docs/results/llm-compare.md)、[embed-compare.md](docs/results/embed-compare.md) | 換生成模型、嵌入模型的比較 |
