@@ -42,14 +42,14 @@ CITATION = re.compile(r"[\[【［]\s*(P\d+-\d+-\d+(?:\s*[,，、;；]\s*P\d+-\d+
 
 
 def show_citations(text: str) -> str:
-    """只改畫面：把 [P2-1-1] 換成〔來源：病假〕。API 回傳的 answer 仍保留原本的段落 id。"""
+    """只改畫面：把 [P2-1-1] 換成〔來源：P2-1-1 病假〕，id 和下方 Sources 對得起來。API 回傳的 answer 仍保留原本的段落 id。"""
     titles = load_titles()
     if not titles:
         return text
 
     def label(m: re.Match) -> str:
         ids = re.split(r"\s*[,，、;；]\s*", m.group(1))
-        names = [titles.get(pid, f"{pid}（查無此段落）") for pid in ids]
+        names = [f"{pid} {titles[pid]}" if pid in titles else f"{pid}（查無此段落）" for pid in ids]
         return f"〔來源：{'、'.join(names)}〕"
 
     return CITATION.sub(label, text)
