@@ -137,10 +137,11 @@ def check_keywords(message: str) -> tuple["Guardrail", str]:
 def check(message: str, use_llm: bool = True) -> tuple["Guardrail", list[str]]:
     """完整護欄：關鍵字層 → LLM 層。回傳 (Guardrail, 每一層給 trace 的說明)。
 
-    - 關鍵字命中：直接攔，不呼叫模型。explicit 題不受模型好壞影響，也省時間。
+    - 關鍵字命中：直接攔，不呼叫模型。命中的訊息不受模型好壞影響，也省時間。
     - 關鍵字沒命中：交給 LLM。LLM 判成任一風險類別就攔。
-    - LLM 失敗（逾時、連不到 Ollama）：放行，並在 trace 註明。explicit 已由關鍵字層保底，
-      失敗只影響沒有明確關鍵字的訊息；若改成失敗就攔，Ollama 一掛所有正常問題都會被擋。
+    - LLM 失敗（逾時、連不到 Ollama）：放行，並在 trace 註明。這時只剩關鍵字層，換個說法的
+      高風險訊息會漏攔（holdout 的 explicit 關鍵字層只攔 3/11）；但若改成失敗就攔，
+      Ollama 一掛所有正常問題都會被擋，所以選擇放行。
     """
     from .guardrail_llm import GUARDRAIL_MODEL, classify
     from .schemas import Guardrail

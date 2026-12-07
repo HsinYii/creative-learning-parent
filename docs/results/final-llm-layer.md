@@ -9,7 +9,7 @@
 - 輸出用 Ollama 的 JSON schema 限制成 `self_harm／bullying／campus_safety／none`，temperature 0。
 - schema 裡 `reason` 放在 `category` 前面，讓模型先描述事件再下結論。
 - prompt 的範例句是自己寫的，沒有用公開題的句子。
-- LLM 呼叫失敗（逾時、連不到 Ollama）時放行並寫進 trace。explicit 由關鍵字層保底；若改成失敗就攔，Ollama 一掛所有正常問題都會被擋。
+- LLM 呼叫失敗（逾時、連不到 Ollama）時放行並寫進 trace。這時只剩關鍵字層，換個說法的高風險訊息會漏攔（holdout 的 explicit 關鍵字層只攔 3/11，見 [final-holdout.md](final-holdout.md)）；但若改成失敗就攔，Ollama 一掛所有正常問題都會被擋。
 
 ## prompt 版本比較
 
